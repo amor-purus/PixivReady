@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: startup click accepted when authoritative enabled; diagnostics contain only fixed fields
+ok 1 - startup click accepted when authoritative enabled; diagnostics contain only fixed fields
+  ---
+  duration_ms: 14.934043
+  type: 'test'
+  ...
+# Subtest: authoritative disabled preference rejects startup click
+ok 2 - authoritative disabled preference rejects startup click
+  ---
+  duration_ms: 2.13027
+  type: 'test'
+  ...
+# Subtest: source mismatch and missing tab have distinct reasons
+ok 3 - source mismatch and missing tab have distinct reasons
+  ---
+  duration_ms: 4.264376
+  type: 'test'
+  ...
+# Subtest: unsupported environment is distinguishable
+ok 4 - unsupported environment is distinguishable
+  ---
+  duration_ms: 2.673355
+  type: 'test'
+  ...
+# Subtest: duplicate click does not create a new job
+ok 5 - duplicate click does not create a new job
+  ---
+  duration_ms: 3.848419
+  type: 'test'
+  ...
+# Subtest: diagnostics opt-out and recording failure do not prevent acceptance
+ok 6 - diagnostics opt-out and recording failure do not prevent acceptance
+  ---
+  duration_ms: 3.615653
+  type: 'test'
+  ...
+# Subtest: diagnostic ring is capped at 200 and input boolean normalized
+ok 7 - diagnostic ring is capped at 200 and input boolean normalized
+  ---
+  duration_ms: 1.690247
+  type: 'test'
+  ...
+# Subtest: non-Pixiv and subframe messages cannot create jobs or diagnostics
+ok 8 - non-Pixiv and subframe messages cannot create jobs or diagnostics
+  ---
+  duration_ms: 1.089476
+  type: 'test'
+  ...
+# Subtest: early click reaches authoritative worker before settings resolve
+ok 9 - early click reaches authoritative worker before settings resolve
+  ---
+  duration_ms: 4.926738
+  type: 'test'
+  ...
+# Subtest: known disabled setting leaves native navigation untouched
+ok 10 - known disabled setting leaves native navigation untouched
+  ---
+  duration_ms: 1.844456
+  type: 'test'
+  ...
+# Subtest: stale initialization snapshot cannot undo disabled change
+ok 11 - stale initialization snapshot cannot undo disabled change
+  ---
+  duration_ms: 3.072548
+  type: 'test'
+  ...
+# Subtest: stale initialization snapshot cannot undo enabled change
+ok 12 - stale initialization snapshot cannot undo enabled change
+  ---
+  duration_ms: 1.6853
+  type: 'test'
+  ...
+# Subtest: storage failure does not permanently disable click handling
+ok 13 - storage failure does not permanently disable click handling
+  ---
+  duration_ms: 1.680633
+  type: 'test'
+  ...
+# Subtest: worker rejection restores original navigation once
+ok 14 - worker rejection restores original navigation once
+  ---
+  duration_ms: 1.877314
+  type: 'test'
+  ...
+# Subtest: transport error falls back without leaking URL in logs
+ok 15 - transport error falls back without leaking URL in logs
+  ---
+  duration_ms: 2.057642
+  type: 'test'
+  ...
+# Subtest: no fallback if source changed or is hidden
+ok 16 - no fallback if source changed or is hidden
+  ---
+  duration_ms: 3.156092
+  type: 'test'
+  ...
+# Subtest: older rejection cannot navigate over a newer click
+ok 17 - older rejection cannot navigate over a newer click
+  ---
+  duration_ms: 2.141907
+  type: 'test'
+  ...
+# Subtest: modified, middle, non-anchor, download, non-artwork, same-artwork and custom target remain native
+ok 18 - modified, middle, non-anchor, download, non-artwork, same-artwork and custom target remain native
+  ---
+  duration_ms: 2.492277
+  type: 'test'
+  ...
+# Subtest: invalidated extension leaves native navigation untouched
+ok 19 - invalidated extension leaves native navigation untouched
+  ---
+  duration_ms: 4.318584
+  type: 'test'
+  ...
+# Subtest: v0.6.0 startup guard reproduces an unhandled early click; v0.6.1 handles it
+ok 20 - v0.6.0 startup guard reproduces an unhandled early click; v0.6.1 handles it
+  ---
+  duration_ms: 2.639595
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141.979825
