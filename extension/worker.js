@@ -14,8 +14,15 @@ async function settings(){return chrome.storage.local.get({enabled:true,diagnost
 async function record(j,outcome){
   if(!j.diagnostics)return;
   try{if(!(await settings()).diagnostics)return;const {samples=[]}=await chrome.storage.local.get({samples:[]});
-    await chrome.storage.local.set({samples:[...samples.slice(-199),{version:'0.6.0',outcome,clickWaitMs:Math.max(0,Date.now()-j.created),...C.cleanMetrics(independentMetrics(j))}]});
+    await chrome.storage.local.set({samples:[...samples.slice(-199),{version:'0.6.1',outcome,clickWaitMs:Math.max(0,Date.now()-j.created),...C.cleanMetrics(independentMetrics(j))}]});
   }catch(e){console.warn('Pixiv Ready: diagnostic write failed',e);}
+}
+// Fixed labels and a boolean only; never store artwork IDs, URLs or sender metadata.
+const CLICK_RESULTS=new Set(['accepted','existing','invalid','disabled','source-missing','source-changed','unsupported','error']);
+async function recordClick(m,result){
+  try{if(!(await settings()).diagnostics)return;const {clickSamples=[]}=await chrome.storage.local.get({clickSamples:[]});
+    await chrome.storage.local.set({clickSamples:[...clickSamples.slice(-199),{version:'0.6.1',outcome:CLICK_RESULTS.has(result)?result:'error',startupPending:m.startupPending===true}]});
+  }catch{console.warn('Pixiv Ready: click diagnostic write failed');}
 }
 async function activeSource(j){try{const t=await chrome.tabs.get(j.source),w=await chrome.windows.get(t.windowId);return t.active&&w.focused&&C.sourceUrl(t.url)===j.sourceUrl;}catch{return false;}}
 async function release(j,{notice='',detail='',keepIndependent=false}={}){
@@ -69,15 +76,15 @@ async function expire(j){
   await fallbackOriginal(j);
 }
 async function start(m,s){
-  const a=C.artwork(m.url),source=s.tab?.id,src=C.sourceUrl(s.url);if(!a||source==null||!src||C.sameWork(src,a.url))return {ok:false};
-  const prefs=await settings();if(!prefs.enabled)return {ok:false};
-  let tab;try{tab=await chrome.tabs.get(source);}catch{return {ok:false};}if(!tab.active||C.sourceUrl(tab.url)!==src)return {ok:false};
+  const a=C.artwork(m.url),source=s.tab?.id,src=C.sourceUrl(s.url);if(!a||source==null||!src||C.sameWork(src,a.url))return {ok:false,reason:'invalid'};
+  const prefs=await settings();if(!prefs.enabled)return {ok:false,reason:'disabled'};
+  let tab;try{tab=await chrome.tabs.get(source);}catch{return {ok:false,reason:'source-missing'};}if(!tab.active||C.sourceUrl(tab.url)!==src)return {ok:false,reason:'source-changed'};
   // Unsupported environments keep ordinary navigation rather than intercepting a click indefinitely.
-  if(typeof caches==='undefined'||typeof createImageBitmap!=='function')return {ok:false};
-  let j=await get();if(j&&j.source===source&&j.sourceUrl===src&&j.url===a.url){ensureIndependent(j);return {ok:true};}
+  if(typeof caches==='undefined'||typeof createImageBitmap!=='function')return {ok:false,reason:'unsupported'};
+  let j=await get();if(j&&j.source===source&&j.sourceUrl===src&&j.url===a.url){ensureIndependent(j);return {ok:true,reason:'existing'};}
   if(j){await release(j,{notice:'cancelled',detail:'已被新任务替代。'});await record(j,'superseded');}
   const created=Date.now();j={token:crypto.randomUUID(),source,sourceUrl:src,url:a.url,created,deadline:created+180000,diagnostics:prefs.diagnostics};
-  await put(j);ensureIndependent(j);return {ok:true};
+  await put(j);ensureIndependent(j);return {ok:true,reason:'accepted'};
 }
 async function handle(m,s){
   if(!m)return {ok:false};
@@ -90,7 +97,10 @@ async function handle(m,s){
     if(m.type==='STATE'){const j=await get();if(j){if(j.independent?.stage==='ready'&&await finishIndependent(j)){}else if(Date.now()>=j.deadline)await expire(j);else ensureIndependent(j);}return {ok:true,native:nativeReady,nativeError,nativePhase,panelEvents:nativeEvents.slice(),panelItems:await panelItems()};}
     return {ok:false};
   }
-  if(s.frameId===0&&s.url?.startsWith('https://www.pixiv.net/')&&m.type==='OPEN')return start(m,s);
+  if(s.frameId===0&&s.url?.startsWith('https://www.pixiv.net/')&&m.type==='OPEN'){
+    let r;try{r=await start(m,s);}catch(e){await recordClick(m,'error');throw e;}
+    await recordClick(m,r.reason);return r;
+  }
   return {ok:false};
 }
 chrome.runtime.onMessage.addListener((m,s,reply)=>{serial(()=>handle(m,s)).then(reply,e=>reply({ok:false,error:String(e)}));return true;});
