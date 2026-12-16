@@ -110,7 +110,7 @@ ok 18 - modified, middle, non-anchor, download, non-artwork, same-artwork and cu
 # Subtest: invalidated extension leaves native navigation untouched
 ok 19 - invalidated extension leaves native navigation untouched
   ---
-  duration_ms: 4.318584
+  duration_ms: 4.318576
   type: 'test'
   ...
 # Subtest: v0.6.0 startup guard reproduces an unhandled early click; v0.6.1 handles it
