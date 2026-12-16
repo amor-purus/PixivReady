@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Pixiv Ready · 就绪再进入",
+  "version": "0.4.3",
+  "description": "Pixiv 后台预加载、独立媒体验证实验与 Windows 置顶面板。",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "nativeMessaging",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "https://www.pixiv.net/*",
+    "https://i.pximg.net/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.pixiv.net/*"
+      ],
+      "js": [
+        "core.js",
+        "page.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "Pixiv Ready",
+    "default_popup": "popup.html"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAot3fQlHNoCoWRSCjQTs+MaL3seXsKVtCiN5OXcHK29w+yvsoB6gDBfZk59x4opSEysMoXRnZfBO2JNtsf4KuGpvn8TcPpL/9DeYLgeN/UPF/CiOF5BcpI4P1spwmGpLu+45VDqxNfRkjfCpdUKgT3GgPUsgreHTCTkir1FoYgQSziD3FRC3biJ7OvRbiNiuy3ODoRBDaoDgv0RkNyqzNSLd7qeNZ3C+vLpllf3YRiNvquKm76/7MCm50QIM0iQ2blVMvTNhW7ifwxu2QkGHQs+wQgzzYAvBWRR3JPPuGyAR+wscbz6BLQ7eilxffEX/FKowSw7jA+pCBEk8P01SWtQIDAQAB",
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "pixivready_media",
+        "enabled": true,
+        "path": "media-rules.json"
+      }
+    ]
+  }
+}

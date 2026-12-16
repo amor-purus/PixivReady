@@ -1,0 +1,550 @@
+TAP version 13
+# Subtest: independent pipeline loads all pages without document, layout, target tab or first image
+ok 1 - independent pipeline loads all pages without document, layout, target tab or first image
+  ---
+  duration_ms: 345.334946
+  type: 'test'
+  ...
+# Subtest: no success when second image returns 403
+ok 2 - no success when second image returns 403
+  ---
+  duration_ms: 35.242435
+  type: 'test'
+  ...
+# Subtest: partial HTTP response cannot be counted as complete
+ok 3 - partial HTTP response cannot be counted as complete
+  ---
+  duration_ms: 10.127243
+  type: 'test'
+  ...
+# Subtest: downloaded bytes are not verification if bitmap decode rejects
+ok 4 - downloaded bytes are not verification if bitmap decode rejects
+  ---
+  duration_ms: 17.235107
+  type: 'test'
+  ...
+# Subtest: cancellation after download prevents caching and completion
+ok 5 - cancellation after download prevents caching and completion
+  ---
+  duration_ms: 8.129639
+  type: 'test'
+  ...
+# Subtest: rejects inconsistent count, animation, wrong resource ID and original URL before any image request
+ok 6 - rejects inconsistent count, animation, wrong resource ID and original URL before any image request
+  ---
+  duration_ms: 26.646298
+  type: 'test'
+  ...
+# Subtest: stream size budget enforced even without content length
+ok 7 - stream size budget enforced even without content length
+  ---
+  duration_ms: 36.221995
+  type: 'test'
+  ...
+# Subtest: non-image response never decoded
+ok 8 - non-image response never decoded
+  ---
+  duration_ms: 13.453355
+  type: 'test'
+  ...
+# Subtest: oversized bitmap is closed and not cached
+ok 9 - oversized bitmap is closed and not cached
+  ---
+  duration_ms: 23.793733
+  type: 'test'
+  ...
+# Subtest: ready requires every cache write, not merely successful download and decode
+ok 10 - ready requires every cache write, not merely successful download and decode
+  ---
+  duration_ms: 14.641919
+  type: 'test'
+  ...
+# Subtest: network rules are scoped to own extension and regular Pixiv CDN GET only
+ok 11 - network rules are scoped to own extension and regular Pixiv CDN GET only
+  ---
+  duration_ms: 1.308533
+  type: 'test'
+  ...
+# Subtest: strict artwork links and locale variants
+ok 12 - strict artwork links and locale variants
+  ---
+  duration_ms: 11.588215
+  type: 'test'
+  ...
+# Subtest: recognize original, master, large resize; exclude thumbnails and wrong id
+ok 13 - recognize original, master, large resize; exclude thumbnails and wrong id
+  ---
+  duration_ms: 3.559107
+  type: 'test'
+  ...
+# Subtest: modified clicks are untouched
+ok 14 - modified clicks are untouched
+  ---
+  duration_ms: 1.799201
+  type: 'test'
+  ...
+# Subtest: explicit click stays background until ready, then switches
+ok 15 - explicit click stays background until ready, then switches
+  ---
+  duration_ms: 11.366681
+  type: 'test'
+  ...
+# Subtest: hover does not activate; click reuses target
+ok 16 - hover does not activate; click reuses target
+  ---
+  duration_ms: 5.337881
+  type: 'test'
+  ...
+# Subtest: new click supersedes and removes old background tab
+ok 17 - new click supersedes and removes old background tab
+  ---
+  duration_ms: 12.360293
+  type: 'test'
+  ...
+# Subtest: timeout cannot automatically activate even with late ready; explicit fallback works
+ok 18 - timeout cannot automatically activate even with late ready; explicit fallback works
+  ---
+  duration_ms: 3.933324
+  type: 'test'
+  ...
+# Subtest: cancel validates token and deletes only managed background target
+ok 19 - cancel validates token and deletes only managed background target
+  ---
+  duration_ms: 3.693785
+  type: 'test'
+  ...
+# Subtest: do not steal foreground after user changes tabs
+ok 20 - do not steal foreground after user changes tabs
+  ---
+  duration_ms: 5.236726
+  type: 'test'
+  ...
+# Subtest: disable and global hover throttle
+ok 21 - disable and global hover throttle
+  ---
+  duration_ms: 2.20616
+  type: 'test'
+  ...
+# Subtest: probe requires actual decoded images and stability, not just complete
+ok 22 - probe requires actual decoded images and stability, not just complete
+  ---
+  duration_ms: 31.573854
+  type: 'test'
+  ...
+# Subtest: broken or rejected decode blocks readiness
+ok 23 - broken or rejected decode blocks readiness
+  ---
+  duration_ms: 4.852685
+  type: 'test'
+  ...
+# Subtest: thumbnail is not artwork readiness; unready visible image blocks readiness
+ok 24 - thumbnail is not artwork readiness; unready visible image blocks readiness
+  ---
+  duration_ms: 2.178862
+  type: 'test'
+  ...
+# Subtest: source replacement invalidates readiness and fonts must be loaded
+ok 25 - source replacement invalidates readiness and fonts must be loaded
+  ---
+  duration_ms: 1.971672
+  type: 'test'
+  ...
+# Subtest: prioritize only current artwork in viewport, never thumbnail or unrelated or offscreen
+ok 26 - prioritize only current artwork in viewport, never thumbnail or unrelated or offscreen
+  ---
+  duration_ms: 1.553114
+  type: 'test'
+  ...
+# Subtest: diagnostic whitelist excludes URLs, IDs, invalid numbers and arbitrary strings
+ok 27 - diagnostic whitelist excludes URLs, IDs, invalid numbers and arbitrary strings
+  ---
+  duration_ms: 4.566744
+  type: 'test'
+  ...
+# Subtest: record automatic switch and hover reuse, with privacy-safe timings
+ok 28 - record automatic switch and hover reuse, with privacy-safe timings
+  ---
+  duration_ms: 3.441561
+  type: 'test'
+  ...
+# Subtest: disabled acceleration retains original flow; diagnostics off does not record
+ok 29 - disabled acceleration retains original flow; diagnostics off does not record
+  ---
+  duration_ms: 1.841191
+  type: 'test'
+  ...
+# Subtest: diagnostic ring buffer bounded at 200 and timeout recorded once
+ok 30 - diagnostic ring buffer bounded at 200 and timeout recorded once
+  ---
+  duration_ms: 2.059069
+  type: 'test'
+  ...
+# Subtest: early priority before document load, readiness still blocked
+ok 31 - early priority before document load, readiness still blocked
+  ---
+  duration_ms: 1.423545
+  type: 'test'
+  ...
+# Subtest: baseline does not promote before document load
+ok 32 - baseline does not promote before document load
+  ---
+  duration_ms: 2.995927
+  type: 'test'
+  ...
+# Subtest: record cancellation without counting it as automatic readiness
+ok 33 - record cancellation without counting it as automatic readiness
+  ---
+  duration_ms: 2.569289
+  type: 'test'
+  ...
+# Subtest: manual open from floating source can switch even while another tab is active; wrong token cannot
+ok 34 - manual open from floating source can switch even while another tab is active; wrong token cannot
+  ---
+  duration_ms: 3.792704
+  type: 'test'
+  ...
+# Subtest: cancel from floating source preserves unrelated foreground tab
+ok 35 - cancel from floating source preserves unrelated foreground tab
+  ---
+  duration_ms: 1.605125
+  type: 'test'
+  ...
+# Subtest: metadata requires all pages of exactly current artwork and known indices
+ok 36 - metadata requires all pages of exactly current artwork and known indices
+  ---
+  duration_ms: 1.489537
+  type: 'test'
+  ...
+# Subtest: multi-page readiness blocks missing pages and duplicate indices
+ok 37 - multi-page readiness blocks missing pages and duplicate indices
+  ---
+  duration_ms: 9.957112
+  type: 'test'
+  ...
+# Subtest: unknown total cannot report success
+ok 38 - unknown total cannot report success
+  ---
+  duration_ms: 2.74285
+  type: 'test'
+  ...
+# Subtest: auto-expand only unique exact visible control and only once
+ok 39 - auto-expand only unique exact visible control and only once
+  ---
+  duration_ms: 3.768749
+  type: 'test'
+  ...
+# Subtest: ambiguous expansion controls are not clicked
+ok 40 - ambiguous expansion controls are not clicked
+  ---
+  duration_ms: 1.206594
+  type: 'test'
+  ...
+# Subtest: completion remains stored across tab switching and only ack clears badge
+ok 41 - completion remains stored across tab switching and only ack clears badge
+  ---
+  duration_ms: 2.159444
+  type: 'test'
+  ...
+# Subtest: selecting target prematurely does not mark completed or stop monitoring
+ok 42 - selecting target prematurely does not mark completed or stop monitoring
+  ---
+  duration_ms: 2.26171
+  type: 'test'
+  ...
+# Subtest: completion queue survives subsequent job and individual acknowledgements
+ok 43 - completion queue survives subsequent job and individual acknowledgements
+  ---
+  duration_ms: 2.45656
+  type: 'test'
+  ...
+# Subtest: manifest uses validated regular URLs, not originals or guessed URLs
+ok 44 - manifest uses validated regular URLs, not originals or guessed URLs
+  ---
+  duration_ms: 4.88976
+  type: 'test'
+  ...
+# Subtest: manifest rejects hostile host, wrong port and credentials
+ok 45 - manifest rejects hostile host, wrong port and credentials
+  ---
+  duration_ms: 1.731911
+  type: 'test'
+  ...
+# Subtest: type metadata validates current work and positive page count
+ok 46 - type metadata validates current work and positive page count
+  ---
+  duration_ms: 1.291122
+  type: 'test'
+  ...
+# Subtest: animation poster never counts as completed animation
+ok 47 - animation poster never counts as completed animation
+  ---
+  duration_ms: 2.746287
+  type: 'test'
+  ...
+# Subtest: conflicting type count blocks success
+ok 48 - conflicting type count blocks success
+  ---
+  duration_ms: 1.574613
+  type: 'test'
+  ...
+# Subtest: decode concurrency is bounded at four and all twelve eventually verify
+ok 49 - decode concurrency is bounded at four and all twelve eventually verify
+  ---
+  duration_ms: 7.057458
+  type: 'test'
+  ...
+# Subtest: scheduler avoids existing DOM URLs and repeated requests, increases cautiously
+ok 50 - scheduler avoids existing DOM URLs and repeated requests, increases cautiously
+  ---
+  duration_ms: 1.631104
+  type: 'test'
+  ...
+# Subtest: scheduler backs off after failure and does not retry failed speculative URL
+ok 51 - scheduler backs off after failure and does not retry failed speculative URL
+  ---
+  duration_ms: 1.865991
+  type: 'test'
+  ...
+# Subtest: scheduler cancels remaining requests and ignores late callbacks
+ok 52 - scheduler cancels remaining requests and ignores late callbacks
+  ---
+  duration_ms: 1.156582
+  type: 'test'
+  ...
+# Subtest: comparison mode samples both groups; baseline and experimental are selectable
+ok 53 - comparison mode samples both groups; baseline and experimental are selectable
+  ---
+  duration_ms: 1.000618
+  type: 'test'
+  ...
+# Subtest: worker locks strategy for a job and exposes click intent after hover
+ok 54 - worker locks strategy for a job and exposes click intent after hover
+  ---
+  duration_ms: 3.437234
+  type: 'test'
+  ...
+# Subtest: page wiring only prefetches missing regular URLs after explicit click
+ok 55 - page wiring only prefetches missing regular URLs after explicit click
+  ---
+  duration_ms: 5.645367
+  type: 'test'
+  ...
+# Subtest: page wiring refuses prefetch when actual display size or CORS policy differs
+ok 56 - page wiring refuses prefetch when actual display size or CORS policy differs
+  ---
+  duration_ms: 5.874067
+  type: 'test'
+  ...
+# Subtest: explicit click opens native host; hover alone does not
+ok 57 - explicit click opens native host; hover alone does not
+  ---
+  duration_ms: 6.148937
+  type: 'test'
+  ...
+# Subtest: native snapshot contains only token, state, detail and terminal, never URL or tab ids
+ok 58 - native snapshot contains only token, state, detail and terminal, never URL or tab ids
+  ---
+  duration_ms: 2.859339
+  type: 'test'
+  ...
+# Subtest: native completion persists after switching tabs and opening result; only ACK removes it
+ok 59 - native completion persists after switching tabs and opening result; only ACK removes it
+  ---
+  duration_ms: 5.956206
+  type: 'test'
+  ...
+# Subtest: native host refuses acknowledgement of an unfinished loading task
+ok 60 - native host refuses acknowledgement of an unfinished loading task
+  ---
+  duration_ms: 4.657426
+  type: 'test'
+  ...
+# Subtest: source navigation and closure do not abort an explicitly clicked task
+ok 61 - source navigation and closure do not abort an explicitly clicked task
+  ---
+  duration_ms: 4.994294
+  type: 'test'
+  ...
+# Subtest: target closure produces persistent unsuccessful notification; not success
+ok 62 - target closure produces persistent unsuccessful notification; not success
+  ---
+  duration_ms: 1.868878
+  type: 'test'
+  ...
+# Subtest: cancel is token scoped and terminal notice remains until acknowledgement
+ok 63 - cancel is token scoped and terminal notice remains until acknowledgement
+  ---
+  duration_ms: 5.209688
+  type: 'test'
+  ...
+# Subtest: timeout is not success, and persists even after target cleanup
+ok 64 - timeout is not success, and persists even after target cleanup
+  ---
+  duration_ms: 2.099831
+  type: 'test'
+  ...
+# Subtest: superseding does not remove previous completion or failed task
+ok 65 - superseding does not remove previous completion or failed task
+  ---
+  duration_ms: 2.855996
+  type: 'test'
+  ...
+# Subtest: disconnect and retry restores all pending records without page dependency
+ok 66 - disconnect and retry restores all pending records without page dependency
+  ---
+  duration_ms: 4.504215
+  type: 'test'
+  ...
+# Subtest: site cannot invoke privileged native panel actions or obtain global queue
+ok 67 - site cannot invoke privileged native panel actions or obtain global queue
+  ---
+  duration_ms: 4.88097
+  type: 'test'
+  ...
+# Subtest: popup fallback can clear a terminal failure without native host
+ok 68 - popup fallback can clear a terminal failure without native host
+  ---
+  duration_ms: 2.457281
+  type: 'test'
+  ...
+# Subtest: failed tab creation is retained as unsuccessful task
+ok 69 - failed tab creation is retained as unsuccessful task
+  ---
+  duration_ms: 3.230647
+  type: 'test'
+  ...
+# Subtest: READY alone never marks panel connected; stale or future acknowledgements rejected
+ok 70 - READY alone never marks panel connected; stale or future acknowledgements rejected
+  ---
+  duration_ms: 3.139125
+  type: 'test'
+  ...
+# Subtest: old native protocol rejected and global fallback badge remains
+ok 71 - old native protocol rejected and global fallback badge remains
+  ---
+  duration_ms: 3.029748
+  type: 'test'
+  ...
+# Subtest: native action produces matching explicit response including failed action
+ok 72 - native action produces matching explicit response including failed action
+  ---
+  duration_ms: 2.702808
+  type: 'test'
+  ...
+# Subtest: manual panel exit stops automatic restart, preserves queue, explicit retry reconnects
+ok 73 - manual panel exit stops automatic restart, preserves queue, explicit retry reconnects
+  ---
+  duration_ms: 13.187853
+  type: 'test'
+  ...
+# Subtest: toolbar cancellation works when native host unavailable, and notice survives until ACK
+ok 74 - toolbar cancellation works when native host unavailable, and notice survives until ACK
+  ---
+  duration_ms: 2.747739
+  type: 'test'
+  ...
+# Subtest: no page overlay or PiP is created in shipped content script
+ok 75 - no page overlay or PiP is created in shipped content script
+  ---
+  duration_ms: 0.546541
+  type: 'test'
+  ...
+# Subtest: manual opening from unrelated tab does not mark loading task complete
+ok 76 - manual opening from unrelated tab does not mark loading task complete
+  ---
+  duration_ms: 3.029412
+  type: 'test'
+  ...
+# Subtest: hidden pending native decode recovers with bounded bitmap proof without foregrounding
+ok 77 - hidden pending native decode recovers with bounded bitmap proof without foregrounding
+  ---
+  duration_ms: 23.792113
+  type: 'test'
+  ...
+# Subtest: native rejection is retried after backoff, never marks success early
+ok 78 - native rejection is retried after backoff, never marks success early
+  ---
+  duration_ms: 5.043557
+  type: 'test'
+  ...
+# Subtest: bitmap rejection never grants readiness, pending native decode is not relaunched
+ok 79 - bitmap rejection never grants readiness, pending native decode is not relaunched
+  ---
+  duration_ms: 2.290936
+  type: 'test'
+  ...
+# Subtest: stale bitmap result cannot validate replacement image and is closed
+ok 80 - stale bitmap result cannot validate replacement image and is closed
+  ---
+  duration_ms: 1.80001
+  type: 'test'
+  ...
+# Subtest: bitmap fallback is capped to one in-flight and 16 megapixels per source
+ok 81 - bitmap fallback is capped to one in-flight and 16 megapixels per source
+  ---
+  duration_ms: 2.558257
+  type: 'test'
+  ...
+# Subtest: fallback progresses through more than four stuck native requests without increasing native slots
+ok 82 - fallback progresses through more than four stuck native requests without increasing native slots
+  ---
+  duration_ms: 4.594826
+  type: 'test'
+  ...
+# Subtest: bitmap proof does not count incomplete downloads
+ok 83 - bitmap proof does not count incomplete downloads
+  ---
+  duration_ms: 1.843276
+  type: 'test'
+  ...
+# Subtest: bitmap completion label distinguishes pixel verification from browser rendering and persists
+ok 84 - bitmap completion label distinguishes pixel verification from browser rendering and persists
+  ---
+  duration_ms: 2.085734
+  type: 'test'
+  ...
+# Subtest: numeric diagnostics whitelist includes decode and visibility measurements, never URLs
+ok 85 - numeric diagnostics whitelist includes decode and visibility measurements, never URLs
+  ---
+  duration_ms: 1.083731
+  type: 'test'
+  ...
+# Subtest: independent media ready is not original webpage ready; source is not switched or marked completed
+ok 86 - independent media ready is not original webpage ready; source is not switched or marked completed
+  ---
+  duration_ms: 2.893539
+  type: 'test'
+  ...
+# Subtest: independent failure remains an honest loading state; original proof can still complete
+ok 87 - independent failure remains an honest loading state; original proof can still complete
+  ---
+  duration_ms: 3.493566
+  type: 'test'
+  ...
+# Subtest: independent diagnostics preserve numeric measures and not arbitrary details
+ok 88 - independent diagnostics preserve numeric measures and not arbitrary details
+  ---
+  duration_ms: 1.204781
+  type: 'test'
+  ...
+# Subtest: actual worker orchestration starts on click, finishes independent media without any page probe, and cleans cache on original completion
+ok 89 - actual worker orchestration starts on click, finishes independent media without any page probe, and cleans cache on original completion
+  ---
+  duration_ms: 56.084096
+  type: 'test'
+  ...
+# Subtest: cancelling independent task aborts outstanding network requests and removes cache
+ok 90 - cancelling independent task aborts outstanding network requests and removes cache
+  ---
+  duration_ms: 15.515606
+  type: 'test'
+  ...
+1..90
+# tests 90
+# suites 0
+# pass 90
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 959.342986

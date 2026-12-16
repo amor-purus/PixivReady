@@ -1,0 +1,9 @@
+{
+  "name": "com.pixivready.panel.v041",
+  "description": "Pixiv Ready local status panel",
+  "path": "PixivReadyPanel.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://nonojicdcongleimfepgdlnhongejfka/"
+  ]
+}

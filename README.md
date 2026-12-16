@@ -4,7 +4,7 @@ Pixiv 专用 Chrome 预加载扩展，配合 Windows 原生置顶面板，旨在
 
 **当前版本：v0.4.3（独立媒体下载实验版）**。本项目与 pixiv 官方无隶属关系。
 
-> 源码导入准备中：本 README 是仓库的初始化提交；完整源码需随后导入。实验版本尚未完成真实 Chrome / Pixiv 集成验收。
+> 源码已导入。实验版本尚未完成真实 Chrome / Pixiv 集成验收。
 
 ## 功能
 
@@ -15,11 +15,11 @@ Pixiv 专用 Chrome 预加载扩展，配合 Windows 原生置顶面板，旨在
 
 ## 安装
 
-源码导入完成后，下载并解压仓库文件。首次使用原生面板时运行 `Install-Panel.cmd`，确认编译和自检成功。在 Chrome 的 `chrome://extensions/` 开启开发者模式，加载 `extension/` 目录。禁用旧版扩展，并在扩展菜单确认原生面板连接状态，再刷新 Pixiv。
+下载并解压仓库文件。首次使用原生面板时运行 `Install-Panel.cmd`，确认编译和自检成功。在 Chrome 的 `chrome://extensions/` 开启开发者模式，加载 `extension/` 目录。禁用旧版扩展，并在扩展菜单确认原生面板连接状态，再刷新 Pixiv。
 
 适用环境：Windows 11、Chrome 120 或以上。已经安装兼容的 0.4.1 原生面板时无需重新安装。卸载原生面板可使用 `Uninstall-Panel.cmd`。
 
-## 源码结构（待导入）
+## 源码结构
 
 - `extension/` — Manifest V3 浏览器扩展。
 - `native/` — C# Windows 原生面板及通信自检。

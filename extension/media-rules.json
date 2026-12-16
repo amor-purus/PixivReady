@@ -1,0 +1,31 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "referer",
+          "operation": "set",
+          "value": "https://www.pixiv.net/"
+        }
+      ]
+    },
+    "condition": {
+      "regexFilter": "^https://i\\.pximg\\.net/img-master/",
+      "initiatorDomains": [
+        "nonojicdcongleimfepgdlnhongejfka"
+      ],
+      "requestDomains": [
+        "i.pximg.net"
+      ],
+      "requestMethods": [
+        "get"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  }
+]
