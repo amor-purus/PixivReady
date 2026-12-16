@@ -17,9 +17,10 @@ async function panelItems(){
   return items;
 }
 async function nativeAction(type,token){
-  if(typeof token!=='string'||!['ACK','OPEN','CANCEL'].includes(type))return false;
+  if(typeof token!=='string'||!['ACK','OPEN','CANCEL','ORIGINAL'].includes(type))return false;
   const e=(await panelItems()).find(x=>x.token===token);if(!e)return false;
   if(type==='OPEN')return openEntry(e);
+  if(type==='ORIGINAL')return openOriginal(e);
   const j=await get();
   if(type==='CANCEL'&&j?.token===token&&j.mode==='click'){
     await release(j,{close:true,notice:'cancelled'});await record(j,'cancelled');return true;

@@ -10,6 +10,12 @@
   }
   function sameWork(a,b) { const x=artwork(a),y=artwork(b); return !!(x && y && x.id===y.id); }
   function sourceUrl(u) { try {const x=new URL(u); x.hash='';return x.href;} catch{return '';}}
+  // Recognize the legacy name and the observed optional 32-hex asset identifier.
+  function filenameIdentity(name) {
+    const m=/^(\d+)(?:-[a-f0-9]{32})?_p(\d+)(?:_[a-z0-9]+)*\.(?:jpe?g|png|webp|avif|gif)$/i.exec(name);
+    if(!m || !Number.isSafeInteger(Number(m[2])))return null;
+    return {id:m[1],index:Number(m[2])};
+  }
   function artworkImage(url,id) {
     try {
       const u=new URL(url);
@@ -18,14 +24,14 @@
       if (!/^\/(?:img-original|img-master)\//.test(u.pathname) && !(crop && Math.min(Number(crop[1]),Number(crop[2]))>=540)) return null;
       const name=u.pathname.split('/').pop();
       if (/(?:_square|_custom)\d+\./i.test(name)) return null;
-      const m=/^(\d+)_p(\d+)(?:_[a-z0-9]+)*\.(?:jpe?g|png|webp|avif|gif)$/i.exec(name);
-      return m && m[1]===id ? Number(m[2]) : null;
+      const m=filenameIdentity(name);
+      return m && m.id===id ? m.index : null;
     } catch{return null;}
   }
   function eligibleClick(e) {return e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&!e.defaultPrevented;}
   // Strictly bounded numeric diagnostics; never copy resource URLs or arbitrary strings.
   function cleanMetrics(m) {
-    const out={};for(const k of ['domMs','loadMs','firstMainMs','mainDownloadedMs','mainDecodedMs','allDecodedMs','readyMs','mainResourceMs','mainResourceEndMs','resourceCount','promoted','selected','decoded','metadataMs','manifestPages','preloadStarted','preloadLoaded','preloadFailed','preloadMatched','preloadPeak','decodePeak','typeMs','mediaType','preloadDurationMs','preloadVisibleEntries','timingKnownBytes','timingKnownCount','timingUnknownCount','artResourceEntries','artRepeatedEntries','artResourceWindowMs','firstNativeStartMs','firstNativeDoneMs','firstBitmapStartMs','firstBitmapDoneMs','bitmapStarted','bitmapSucceeded','bitmapFailed','bitmapProofs','nativeStalls','decodeFailures','artDownloaded','artVerified','allDownloadedMs','visibilityChanges','firstForegroundMs','readyWhileHidden','monitorStartMs','maxProbeGapMs','independentTotal','independentDownloaded','independentVerified','independentBytes','independentPeak','independentReadyMs','independentFailed','pageElements','expandFound','expandClicked']){
+    const out={};for(const k of ['domMs','loadMs','firstMainMs','mainDownloadedMs','mainDecodedMs','allDecodedMs','readyMs','mainResourceMs','mainResourceEndMs','resourceCount','promoted','selected','decoded','metadataMs','manifestPages','preloadStarted','preloadLoaded','preloadFailed','preloadMatched','preloadPeak','decodePeak','typeMs','mediaType','preloadDurationMs','preloadVisibleEntries','timingKnownBytes','timingKnownCount','timingUnknownCount','artResourceEntries','artRepeatedEntries','artResourceWindowMs','firstNativeStartMs','firstNativeDoneMs','firstBitmapStartMs','firstBitmapDoneMs','bitmapStarted','bitmapSucceeded','bitmapFailed','bitmapProofs','nativeStalls','decodeFailures','artDownloaded','artVerified','allDownloadedMs','visibilityChanges','firstForegroundMs','readyWhileHidden','monitorStartMs','maxProbeGapMs','independentTotal','independentDownloaded','independentVerified','independentBytes','independentPeak','independentReadyMs','independentFailed','independentErrorCode','independentErrorPage','independentErrorPhase','independentHTTP','independentRetries','pageElements','expandFound','expandClicked']){
       const n=m?.[k];if(typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=(['timingKnownBytes','independentBytes'].includes(k)?2**40:600000))out[k]=Math.round(n);
     }return out;
   }
@@ -68,5 +74,5 @@
     function stop(){stopped=true;const tasks=[...active.values()];active.clear();for(const t of tasks)try{t.cancel?.();}catch{}}
     return {pump,stop,stats,loaded,seen};
   }
-  globalThis.PixivReady={artwork,sameWork,sourceUrl,artworkImage,eligibleClick,cleanMetrics,prioritize,expectedPages,expandLabel,manifest,mediaType,strategy,makeScheduler};
+  globalThis.PixivReady={artwork,sameWork,sourceUrl,artworkImage,filenameIdentity,eligibleClick,cleanMetrics,prioritize,expectedPages,expandLabel,manifest,mediaType,strategy,makeScheduler};
 })();

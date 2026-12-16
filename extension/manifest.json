@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Pixiv Ready · 就绪再进入",
-  "version": "0.4.3",
-  "description": "Pixiv 后台预加载、独立媒体验证实验与 Windows 置顶面板。",
+  "version": "0.5.2",
+  "description": "Pixiv 独立媒体优先阅读、原网页预加载与 Windows 置顶面板。",
   "minimum_chrome_version": "120",
   "permissions": [
     "storage",
