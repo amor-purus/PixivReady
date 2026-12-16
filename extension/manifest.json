@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pixiv Ready · 就绪再进入",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Pixiv 独立阅读与 Windows 置顶面板。",
   "minimum_chrome_version": "120",
   "permissions": [
