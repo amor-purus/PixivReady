@@ -1,74 +1,44 @@
-"""Real Chromium integration against synthetic Pixiv pages; no live site/network.
-Run: xvfb-run -a python tests/browser_test.py (requires playwright, Chromium).
+"""Chromium extension integration with synthetic artwork metadata and image bytes.
+No real Pixiv account, artwork or network request is needed. Requires Playwright/Chromium.
 """
-import asyncio, tempfile, pathlib, base64, json, os, time
+import asyncio, tempfile, pathlib, base64, os, time, io
+from PIL import Image
 from playwright.async_api import async_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-PNG=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ2sAAAAASUVORK5CYII=')
-BASE='https://www.pixiv.net'
-HOME=BASE+'/en/'
-results=[]
-def record(name):
-    results.append(name); print('PASS',name,flush=True)
+HOME='https://www.pixiv.net/en/'
+b=io.BytesIO(); Image.new('RGB',(16,12),'#3b82f6').save(b,format='PNG'); PNG=base64.b64encode(b.getvalue()).decode()
 async def main():
     async with async_playwright() as p:
-      with tempfile.TemporaryDirectory() as profile:
-        ext=str(ROOT/'extension')
-        ctx=await p.chromium.launch_persistent_context(profile, executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),headless=True, ignore_default_args=['--disable-extensions'], args=['--no-sandbox',f'--disable-extensions-except={ext}',f'--load-extension={ext}','--disable-background-networking'], viewport={'width':1200,'height':800})
-        gate=asyncio.Event(); main_requests=[]
-        async def route(r):
-          u=r.request.url
-          if 'i.pximg.net' in u:
-            main_requests.append(u)
-            if '101_p0' in u: await gate.wait()
-            if '102_p0' in u: return await r.fulfill(status=404,body='bad')
-            return await r.fulfill(status=200,content_type='image/png',body=PNG)
-          if u==HOME:
-            return await r.fulfill(content_type='text/html',body='<html><body><a id="a101" href="/en/artworks/101">slow work</a><br><a id="a102" href="/en/artworks/102">broken work</a><br><a id="a103" href="/en/artworks/103">ready work</a><br><a id="a104" href="/en/artworks/104">thumbnail only</a></body></html>')
-          if '/ajax/illust/' in u and u.endswith('/pages'):
-            id=u.split('/')[-2]
-            return await r.fulfill(json={'error':False,'body':[{'urls':{'original':f'https://i.pximg.net/img-original/img/x/{id}_p0.png'}}]})
-          if '/ajax/illust/' in u:
-            id=u.rsplit('/',1)[1]
-            return await r.fulfill(json={'error':False,'body':{'id':id,'illustType':0,'pageCount':1}})
-          if '/artworks/' in u:
-            id=u.rsplit('/',1)[1]; path='c/250x250_80_a2/img-master' if id=='104' else 'img-master'
-            return await r.fulfill(content_type='text/html',body=f'<html><body><h1>Artwork {id}</h1><img style="width:400px;height:400px" src="https://i.pximg.net/{path}/img/2026/01/01/00/00/00/{id}_p0_master1200.png"></body></html>')
-          return await r.fulfill(status=404,body='not found')
-        print('Browser started',flush=True); await ctx.route('**/*',route)
-        src=ctx.pages[0]; await src.goto(HOME,timeout=10000);print('Fixture opened',flush=True);await src.bring_to_front();await asyncio.sleep(.4)
-        workers=ctx.service_workers
-        if not workers: workers=[await ctx.wait_for_event('serviceworker',timeout=10000)]
-        sw=workers[0]
-        async def job(): return await sw.evaluate("async()=> (await chrome.storage.session.get('managedJob')).managedJob||null")
-        async def active(): return await sw.evaluate("async()=> (await chrome.tabs.query({active:true,lastFocusedWindow:true}))[0]?.url")
-        async def until(fn, timeout=12):
-          t=time.monotonic()+timeout
-          while time.monotonic()<t:
-            v=await fn()
-            if v:return v
-            await asyncio.sleep(.1)
-          raise AssertionError('timed out')
-        async def active_is(u):return (await active())==u
-        async def no_job():return not await job()
-        async def target_loaded():return any('101_p0' in u for u in main_requests)
-        await src.locator('#a101').click();await until(target_loaded);await asyncio.sleep(1.2)
-        assert await active()==HOME and (await job())['mode']=='click';record('Slow image: source remains active during loading')
-        gate.set();await until(lambda:active_is(BASE+'/en/artworks/101'));await until(no_job);record('Decoded image: automatic foreground switch')
-        await src.bring_to_front();await src.locator('#a102').click();await asyncio.sleep(3)
-        assert await active()==HOME and (await job())['mode']=='click';record('Broken image: no false automatic switch')
-        await sw.evaluate("async()=>{const j=(await chrome.storage.session.get('managedJob')).managedJob;await chrome.storage.session.set({managedJob:{...j,deadline:Date.now()-1}})}")
-        async def expired():return (await job() or {}).get('mode')=='expired'
-        await until(expired);assert await active()==HOME;record('Timeout: stays on source and allows explicit fallback')
-        # Open manually using the browser's target tab, equivalent to selecting its tab.
-        broken=next(x for x in ctx.pages if '/artworks/102' in x.url);await broken.bring_to_front();assert (await job())['mode']=='expired';record('Manual tab selection: no false completion')
-        await src.bring_to_front();await src.locator('#a104').click();await asyncio.sleep(2.5);assert await active()==HOME;record('Thumbnail-only page: no false ready signal')
-        await src.locator('#a103').click();await until(lambda:active_is(BASE+'/en/artworks/103'));await until(no_job);record('New click replaces pending job and opens correct work')
-        # Hover job: verify it stays background, then reuse on click.
-        await src.bring_to_front();await sw.evaluate("()=>chrome.storage.session.remove('lastHover')");await src.locator('#a103').hover();
-        async def hovered():return (await job() or {}).get('mode')=='hover'
-        await until(hovered);j=await job();await asyncio.sleep(2);assert await active()==HOME;record('Hover preloading: no unsolicited foreground switch')
-        await src.locator('#a103').click();await until(lambda:active_is(BASE+'/en/artworks/103'));await until(no_job);record('Hover then click: prepared tab activated')
-        await ctx.close()
-    print(json.dumps({'passed':len(results),'cases':results},ensure_ascii=False,indent=2))
+        with tempfile.TemporaryDirectory() as profile:
+            ext=str(ROOT/'extension')
+            ctx=await p.chromium.launch_persistent_context(profile,executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),headless=True,ignore_default_args=['--disable-extensions'],args=['--no-sandbox',f'--disable-extensions-except={ext}',f'--load-extension={ext}','--disable-background-networking'])
+            try:
+                async def route(r):
+                    u=r.request.url
+                    if u==HOME: return await r.fulfill(content_type='text/html',body='<a id="work" href="/en/artworks/101">work</a> <a id="animation" href="/en/artworks/102">animation</a>')
+                    if u.startswith('https://www.pixiv.net/en/artworks/'): return await r.fulfill(content_type='text/html',body='<h1>Normal original page</h1>')
+                    return await r.abort()
+                await ctx.route('https://**/*',route)
+                sw=ctx.service_workers[0] if ctx.service_workers else await ctx.wait_for_event('serviceworker',timeout=7000)
+                await sw.evaluate(r'''data=>{const bytes=Uint8Array.from(atob(data),x=>x.charCodeAt(0));globalThis.testCalls=[];globalThis.testRelease=null;globalThis.fetch=async(u,o)=>{testCalls.push(u);if(u.includes('/ajax/illust/')){const m=u.match(/illust\/(\d+)/),id=m[1];if(u.endsWith('/pages'))return Response.json({error:false,body:[0,1].map(i=>({urls:{regular:`https://i.pximg.net/img-master/img/x/${id}_p${i}_master1200.png`}}))});return Response.json({error:false,body:{id,illustType:id==='102'?2:0,pageCount:2}});}if(u.startsWith('https://i.pximg.net/')){if(!globalThis.testGate)globalThis.testGate=new Promise(r=>globalThis.testRelease=r);await testGate;return new Response(bytes,{headers:{'Content-Type':'image/png'}});}throw Error('unexpected URL');};}''',PNG)
+                src=ctx.pages[0];await src.goto(HOME,timeout=10000);await src.bring_to_front();await asyncio.sleep(.5)
+                async def until(fn):
+                    deadline=time.monotonic()+12
+                    while time.monotonic()<deadline:
+                        if await fn():return
+                        await asyncio.sleep(.1)
+                    raise AssertionError('condition timed out')
+                await src.locator('#work').hover();await asyncio.sleep(.8);assert await sw.evaluate('()=>testCalls.length')==0;assert len(ctx.pages)==1
+                await src.locator('#work').click()
+                async def started():return await sw.evaluate('()=>!!testRelease')
+                await until(started);assert len(ctx.pages)==1;await sw.evaluate('()=>testRelease()')
+                async def reader_ready():return any('/viewer.html#' in x.url for x in ctx.pages)
+                await until(reader_ready);reader=next(x for x in ctx.pages if '/viewer.html#' in x.url);await reader.locator('img').nth(1).wait_for();await reader.wait_for_function('()=>Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)')
+                assert len(ctx.pages)==2 and not any('/artworks/101' in x.url for x in ctx.pages);assert await sw.evaluate("async()=> (await chrome.storage.session.get('unacknowledged')).unacknowledged[0].pages") == 2
+                print('PASS explicit click, independent-only download, real reader, no speculative tab',flush=True)
+                await src.bring_to_front();await src.locator('#animation').click()
+                async def fallback():return any('/artworks/102' in x.url for x in ctx.pages)
+                await until(fallback);assert await sw.evaluate("async()=> (await chrome.storage.session.get('panelFailures')).panelFailures.some(x=>x.state==='timeout')")
+                print('PASS unsupported animation falls back without false readiness',flush=True)
+            finally: await ctx.close()
 if __name__=='__main__':asyncio.run(main())

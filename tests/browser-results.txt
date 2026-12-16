@@ -1,6 +1,7 @@
-Browser started
+/mnt/data/pixiv-ready-v060/tests/browser_test.py:23: SyntaxWarning: invalid escape sequence '\/'
+  await sw.evaluate('''data=>{const bytes=Uint8Array.from(atob(data),x=>x.charCodeAt(0));globalThis.testCalls=[];globalThis.testRelease=null;globalThis.fetch=async(u,o)=>{testCalls.push(u);if(u.includes('/ajax/illust/')){const m=u.match(/illust\/(\d+)/),id=m[1];if(u.endsWith('/pages'))return Response.json({error:false,body:[0,1].map(i=>({urls:{regular:`https://i.pximg.net/img-master/img/x/${id}_p${i}_master1200.png`}}))});return Response.json({error:false,body:{id,illustType:id==='102'?2:0,pageCount:2}});}if(u.startsWith('https://i.pximg.net/')){if(!globalThis.testGate)globalThis.testGate=new Promise(r=>globalThis.testRelease=r);await testGate;return new Response(bytes,{headers:{'Content-Type':'image/png'}});}throw Error('unexpected URL');};}''',PNG)
 Traceback (most recent call last):
-  File "/mnt/data/pixiv-ready-v051/tests/browser_test.py", line 74, in <module>
+  File "/mnt/data/pixiv-ready-v060/tests/browser_test.py", line 44, in <module>
     if __name__=='__main__':asyncio.run(main())
                             ~~~~~~~~~~~^^^^^^^^
   File "/usr/lib/python3.13/asyncio/runners.py", line 195, in run
@@ -12,29 +13,17 @@ Traceback (most recent call last):
   File "/usr/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
     return future.result()
            ~~~~~~~~~~~~~^^
-  File "/mnt/data/pixiv-ready-v051/tests/browser_test.py", line 39, in main
-    src=ctx.pages[0]; await src.goto(HOME,timeout=10000);print('Fixture opened',flush=True);await src.bring_to_front();await asyncio.sleep(.4)
-                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 9041, in goto
-    await self._impl_obj.goto(
-        url=url, timeout=timeout, waitUntil=wait_until, referer=referer
+  File "/mnt/data/pixiv-ready-v060/tests/browser_test.py", line 22, in main
+    sw=ctx.service_workers[0] if ctx.service_workers else await ctx.wait_for_event('serviceworker',timeout=7000)
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 13598, in wait_for_event
+    await self._impl_obj.wait_for_event(
+        event=event, predicate=self._wrap_handler(predicate), timeout=timeout
     )
-  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_page.py", line 552, in goto
-    return await self._main_frame.goto(**locals_to_params(locals()))
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 153, in goto
-    await self._channel.send(
-        "goto", self._navigation_timeout, locals_to_params(locals())
-    )
-  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 69, in send
-    return await self._connection.wrap_api_call(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
-    )
-    ^
-  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
-    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
-playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at https://www.pixiv.net/en/
-Call log:
-  - navigating to "https://www.pixiv.net/en/", waiting until "load"
-
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 639, in wait_for_event
+    async with self.expect_event(event, predicate, timeout) as event_info:
+               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_event_context_manager.py", line 33, in __aexit__
+    await self._future
+playwright._impl._errors.TimeoutError: Timeout 7000ms exceeded while waiting for event "serviceworker"
+exit=1

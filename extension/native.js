@@ -5,7 +5,7 @@ const nativeEvents=[];
 function panelLog(event){nativeEvents.push({at:new Date().toISOString(),event});if(nativeEvents.length>40)nativeEvents.shift();}
 async function panelFailures(){return (await chrome.storage.session.get({[PANEL_FAILURES]:[]}))[PANEL_FAILURES];}
 async function retainFailure(j,state,detail){
-  if(!j||j.mode==='hover')return;
+  if(!j)return;
   const list=await panelFailures();
   if(list.some(x=>x.token===j.token))return;
   await chrome.storage.session.set({[PANEL_FAILURES]:[...list,{token:j.token,source:j.source,target:j.target,url:j.url,sourceUrl:j.sourceUrl,state,detail,terminal:true}]});
@@ -13,7 +13,7 @@ async function retainFailure(j,state,detail){
 async function panelItems(){
   const done=(await completions()).map(x=>({...x,terminal:true})), failed=await panelFailures(), j=await get();
   const items=[...done,...failed];
-  if(j&&j.mode!=='hover'&&!items.some(x=>x.token===j.token))items.push({...j,state:j.mode==='expired'?'timeout':'loading',detail:j.mode==='expired'?(j.detail||'尚未确认全部图片就绪。'):(j.detail||'正在后台加载作品…')+(j.independent?'\n'+independentDetail(j):''),previewReady:j.independent?.stage==='ready',terminal:j.mode==='expired'});
+  if(j&&!items.some(x=>x.token===j.token))items.push({...j,state:'loading',detail:j.independent?independentDetail(j):'正在准备…',previewReady:false,terminal:false});
   return items;
 }
 async function nativeAction(type,token){
@@ -22,11 +22,10 @@ async function nativeAction(type,token){
   if(type==='OPEN')return openEntry(e);
   if(type==='ORIGINAL')return openOriginal(e);
   const j=await get();
-  if(type==='CANCEL'&&j?.token===token&&j.mode==='click'){
-    await release(j,{close:true,notice:'cancelled'});await record(j,'cancelled');return true;
+  if(type==='CANCEL'&&j?.token===token){
+    await release(j,{notice:'cancelled'});await record(j,'cancelled');return true;
   }
   if(type==='ACK'&&e.terminal){
-    if(j?.token===token&&j.mode==='expired')await release(j,{close:false});
     if(e.state==='completed')await ack(e);
     const failed=await panelFailures();await chrome.storage.session.set({[PANEL_FAILURES]:failed.filter(x=>x.token!==token)});
     return true;
@@ -44,11 +43,12 @@ async function disconnectNative(p,reason){
   nativePort=null;nativeReady=false;nativePhase='disconnected';nativeError=String(reason||'本地面板已断开').slice(0,300);nativeSnapshot='';nativeRetryAt=Date.now()+30000;panelLog('disconnect: '+nativeError);
   try{p.disconnect();}catch{}
   const items=await panelItems();await panelBadge(items);
-  if(items.length){await chrome.alarms.create(PANEL_RETRY,{when:nativeRetryAt});try{await chrome.notifications.create('panel-disconnected',{type:'basic',iconUrl:'icon.png',title:'Pixiv Ready · 面板未连接',message:'预加载任务仍在运行或待确认。点击 Chrome 扩展图标管理任务、重试连接。'});}catch{}}
+  if(items.length)await chrome.alarms.create(PANEL_RETRY,{when:nativeRetryAt});
 }
 async function pauseNative(){await chrome.storage.session.set({panelPaused:true});const p=nativePort;nativePort=null;nativeReady=false;nativePhase='paused';nativeError='面板已手动退出；点击连接 / 重试恢复。';panelLog('paused');try{p?.disconnect();}catch{}await chrome.alarms.clear(PANEL_RETRY);await panelBadge(await panelItems());}
 async function reconnectNative(){await chrome.storage.session.remove('panelPaused');if(nativePort){const p=nativePort;nativePort=null;nativeReady=false;nativePhase='idle';try{p.disconnect();}catch{}}nativeRetryAt=0;await syncNative(true);}
 async function nativeTick(){
+  const job=await get();if(job){if(job.independent?.stage==='ready'&&await finishIndependent(job)){}else if(Date.now()>=job.deadline)await expire(job);else ensureIndependent(job);}
   const items=await panelItems();
   if(!items.length&&!nativePort){await chrome.alarms.clear(PANEL_RETRY);return;}
   if(nativePort&&((!nativeReady&&Date.now()-nativeStarted>=25000)||(nativeReady&&Date.now()-nativeLastAck>=65000))){await disconnectNative(nativePort,'面板握手或心跳超时');return;}

@@ -9,6 +9,6 @@
     for(let i=0;i<info.pages;i++){
       const r=await caches.match(IndependentMedia.cacheKey(token,i),{cacheName});if(!r)throw Error('missing');const b=await r.blob(),url=URL.createObjectURL(b);urls.push(url);const f=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption');img.alt='作品图片 '+(i+1);img.loading=i<2?'eager':'lazy';img.src=url;cap.textContent=`${i+1} / ${info.pages}`;f.append(img,cap);root.append(f);
     }
-    status.textContent=`已从本地读取 ${info.pages}/${info.pages} 张图片；浏览器显示时可能再次解码。`;
+    status.textContent=`${info.pages}/${info.pages} 张 · 常规显示规格`;
   }catch{status.textContent='预览资源已清理或不可用，请打开 Pixiv 原网页。';}
 })();
